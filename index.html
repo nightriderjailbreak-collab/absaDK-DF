@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Friend Match 💖</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      margin: 30px auto;
+      width: 360px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.8s ease;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .question { text-align: left; margin-bottom: 12px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .heart {
+      position: fixed;
+      bottom: 0;
+      animation: float 4s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-600px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="box" id="startBox">
+  <h2>Start 💖</h2>
+
+  <select id="gender">
+    <option value="">Select Gender</option>
+    <option value="boy">Boy</option>
+    <option value="girl">Girl</option>
+  </select>
+
+  <button onclick="startQuiz()">Start Quiz 🚀</button>
+</div>
+
+<div class="box" id="quizBox" style="display:none;">
+  <h2>Answer Questions 💭</h2>
+  <form id="quizForm"></form>
+  <div id="extra"></div>
+  <button onclick="submitQuiz()">Submit ❤️</button>
+</div>
+
+<div class="box" id="resultBox" style="display:none;">
+  <h2>Your Match 💕</h2>
+  <p id="result"></p>
+</div>
+
+<script>
+
+// DEADLINE
+let deadline = new Date("2026-03-25T23:59:59");
+
+// STORE ANSWERS
+let storedAnswers = JSON.parse(localStorage.getItem("answers") || "{}");
+
+// PEOPLE LIST
+let people = [
+"Yuvika Sharma","Mayra Gupta","Tanvi Gautam","Dishika","Gouranshi","Myra Sharad",
+"Biraaj Dabas","Aarav Kapoor","Madhav","Dhruva","Ritwik","Kiaan","Pranav","Naitik","Vihaan Mittal","Khushal Bhambri","Utkarsh","Vihaan Bhamri"
+];
+
+// GENDER MAP
+let genders = {
+"Yuvika Sharma":"girl","Mayra Gupta":"girl","Tanvi Gautam":"girl","Dishika":"girl","Gouranshi":"girl","Myra Sharad":"girl",
+"Biraaj Dabas":"boy","Aarav Kapoor":"boy","Madhav":"boy","Dhruva":"girl","Ritwik":"boy","Kiaan":"boy","Pranav":"boy","Naitik":"boy","Vihaan Mittal":"boy","Khushal Bhambri":"boy","Utkarsh":"boy","Vihaan Bhamri":"boy"
+};
+
+let currentGender = "";
+
+// ✅ REAL QUESTIONS
+let questions = [
+"Do you like parties?",
+"Are you emotional?",
+"Do you prefer personality over looks?",
+"Do you like texting more than calling?",
+"Do you believe in love at first sight?",
+"Are you outgoing?",
+"Do you like surprises?",
+"Do you enjoy deep conversations?",
+"Do you get jealous easily?",
+"Do you like attention?",
+"Do you forgive easily?",
+"Do you enjoy romantic movies?",
+"Are you confident?",
+"Do you like adventures?",
+"Do you enjoy planning dates?",
+"Do you believe in long-term relationships?",
+"Do you like compliments?",
+"Do you express feelings openly?",
+"Do you like cute gestures?",
+"Do you believe in commitment?"
+];
+
+function startQuiz(){
+  let now = new Date();
+  let genderSelect = document.getElementById("gender");
+
+  currentGender = genderSelect.value;
+
+  if(!currentGender){
+    alert("⚠️ Please select your gender first!");
+    return;
+  }
+
+  if(now > deadline){
+    alert("⛔ Entries are closed!");
+    return;
+  }
+
+  document.getElementById("startBox").style.display="none";
+  document.getElementById("quizBox").style.display="block";
+
+  let form = document.getElementById("quizForm");
+  form.innerHTML = "";
+
+  questions.forEach((q,i)=>{
+    let div=document.createElement("div");
+    div.className="question";
+    div.innerHTML=`<p>${i+1}. ${q}</p>
+    <label><input type='radio' name='q${i}' value='1'> Yes</label>
+    <label><input type='radio' name='q${i}' value='0'> No</label>`;
+    form.appendChild(div);
+  });
+
+  let opposite = people.filter(p=>genders[p]!==currentGender);
+
+  let extra = document.getElementById("extra");
+
+  extra.innerHTML = `
+  <div class='question'>
+  <p>Choose personality preference:</p>
+  ${opposite.map(p=>`<label><input type='radio' name='personality' value='${p}'> ${p}</label><br>`).join("")}
+  </div>
+
+  <div class='question'>
+  <p>Choose looks preference:</p>
+  ${opposite.map(p=>`<label><input type='radio' name='looks' value='${p}'> ${p}</label><br>`).join("")}
+  </div>
+  `;
+}
+
+function submitQuiz(){
+  let now = new Date();
+
+  if(now > deadline){
+    alert("⛔ Submission closed!");
+    return;
+  }
+
+  let answers=[];
+
+  for(let i=0;i<20;i++){
+    let ans=document.querySelector(`input[name=q${i}]:checked`);
+    if(!ans){
+      alert("⚠️ Please answer all questions!");
+      return;
+    }
+    answers.push(ans.value);
+  }
+
+  let personality=document.querySelector("input[name=personality]:checked");
+  let looks=document.querySelector("input[name=looks]:checked");
+
+  if(!personality || !looks){
+    alert("⚠️ Select both preferences!");
+    return;
+  }
+
+  // SAVE
+  let userId = "user_" + Date.now();
+  storedAnswers[userId] = answers;
+  localStorage.setItem("answers", JSON.stringify(storedAnswers));
+
+  findMatch(answers);
+}
+
+function findMatch(ans){
+  let now = new Date();
+
+  let best=null;
+  let bestScore=-1;
+
+  for(let person in storedAnswers){
+    let other=storedAnswers[person];
+
+    let score=0;
+
+    for(let i=0;i<20;i++){
+      if(ans[i]==other[i]) score++;
+    }
+
+    if(score>bestScore){
+      bestScore=score;
+      best=person;
+    }
+  }
+
+  document.getElementById("quizBox").style.display="none";
+  document.getElementById("resultBox").style.display="block";
+
+  if(now < deadline){
+    document.getElementById("result").innerText =
+      "💖 Your result will be revealed after 25th!";
+  } else {
+    document.getElementById("result").innerText =
+      "💘 Your match is: " + best;
+  }
+
+  hearts();
+}
+
+function hearts(){
+  for(let i=0;i<15;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerText="❤️";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  }
+}
+
+</script>
+
+</body>
+</html>
